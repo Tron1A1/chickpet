@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Browse Listings — Chickpet</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous" />
+  <style>
+    /* === Marketplace page styles === */
+    .mp-hero {
+      background: linear-gradient(135deg, var(--dark) 0%, var(--dark-3) 100%);
+      padding: calc(var(--nav-height) + 50px) 0 60px;
+    }
+    .mp-hero h1 { color: var(--white); margin-bottom: 10px; }
+    .mp-hero p { color: rgba(255,255,255,.6); margin-bottom: 28px; font-size: 1.05rem; }
+    .mp-hero .search-bar { max-width: 680px; }
+
+    .mp-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 32px;
+      padding-top: 40px;
+    }
+
+    /* --- Sidebar --- */
+    .sidebar { position: relative; }
+    .sidebar-inner {
+      position: sticky; top: calc(var(--nav-height) + 20px);
+      background: var(--white); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); overflow: hidden;
+    }
+    .sidebar-header {
+      padding: 18px 20px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .sidebar-header h4 { font-size: 1rem; }
+    .sidebar-reset {
+      font-size: .78rem; color: var(--primary-dark); font-weight: 600; cursor: pointer;
+      background: none; border: none; transition: var(--transition);
+    }
+    .sidebar-reset:hover { color: var(--accent); }
+    .filter-section { padding: 18px 20px; border-bottom: 1px solid var(--border); }
+    .filter-section:last-child { border-bottom: none; }
+    .filter-section h5 {
+      font-size: .8rem; text-transform: uppercase; letter-spacing: .07em;
+      color: var(--text-light); margin-bottom: 14px; font-weight: 600;
+    }
+    .filter-option {
+      display: flex; align-items: center; gap: 10px;
+      padding: 7px 0; cursor: pointer; transition: var(--transition);
+    }
+    .filter-option input[type="checkbox"], .filter-option input[type="radio"] {
+      width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer;
+    }
+    .filter-option label {
+      flex: 1; font-size: .88rem; color: var(--text-mid); cursor: pointer;
+      transition: var(--transition);
+    }
+    .filter-option:hover label { color: var(--dark); }
+    .filter-option .count { font-size: .78rem; color: var(--text-light); }
+
+    /* Price range */
+    .price-inputs { display: flex; gap: 8px; align-items: center; }
+    .price-inputs input {
+      flex: 1; padding: 8px 12px; border: 1.5px solid var(--border-2);
+      border-radius: var(--radius-sm); font-size: .85rem; outline: none;
+      transition: var(--transition);
+    }
+    .price-inputs input:focus { border-color: var(--primary); }
+    .price-inputs span { color: var(--text-light); font-size: .85rem; }
+
+    /* Rating stars filter */
+    .rating-options { display: flex; flex-direction: column; gap: 6px; }
+    .rating-opt {
+      display: flex; align-items: center; gap: 8px;
+      padding: 5px 0; cursor: pointer;
+    }
+    .rating-opt input { width: 15px; height: 15px; accent-color: var(--primary); cursor: pointer; }
+    .rating-opt .stars { color: var(--primary); font-size: .8rem; }
+    .rating-opt .lbl { font-size: .82rem; color: var(--text-mid); }
+
+    /* --- Main content --- */
+    .mp-main {}
+    .mp-toolbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; flex-wrap: wrap; margin-bottom: 24px;
+    }
+    .mp-results { font-size: .9rem; color: var(--text-light); }
+    .mp-results strong { color: var(--dark); }
+    .mp-controls { display: flex; align-items: center; gap: 10px; }
+    .mp-sort {
+      padding: 9px 14px; border: 1.5px solid var(--border-2);
+      border-radius: var(--radius-sm); font-size: .85rem;
+      background: var(--white); outline: none; cursor: pointer;
+      transition: var(--transition); color: var(--text);
+    }
+    .mp-sort:focus { border-color: var(--primary); }
+    .view-toggle { display: flex; gap: 4px; }
+    .view-btn {
+      width: 36px; height: 36px; border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      border: 1.5px solid var(--border-2); background: var(--white);
+      color: var(--text-light); font-size: .85rem; transition: var(--transition);
+    }
+    .view-btn.active, .view-btn:hover {
+      border-color: var(--primary); color: var(--primary-dark);
+      background: var(--primary-light);
+    }
+
+    /* Active filters */
+    .active-filters {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px;
+    }
+    .filter-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--primary-light); color: var(--primary-dark);
+      border: 1px solid rgba(212,137,26,.25);
+      border-radius: var(--radius-full); padding: 5px 12px; font-size: .78rem; font-weight: 600;
+    }
+    .filter-chip button { background: none; border: none; cursor: pointer; color: var(--primary-dark); font-size: .75rem; padding: 0; line-height: 1; }
+    .filter-chip button:hover { color: var(--accent); }
+
+    /* List view */
+    .listings-list { display: flex; flex-direction: column; gap: 16px; }
+    .listing-list-card {
+      display: flex; gap: 20px; background: var(--white);
+      border: 1px solid var(--border); border-radius: var(--radius-lg);
+      overflow: hidden; transition: var(--transition); cursor: pointer;
+    }
+    .listing-list-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); border-color: rgba(245,166,35,.3); }
+    .listing-list-card .card-img {
+      width: 180px; min-height: 160px; flex-shrink: 0; overflow: hidden;
+    }
+    .listing-list-card .card-img img { width: 100%; height: 100%; object-fit: cover; transition: var(--transition-slow); }
+    .listing-list-card:hover .card-img img { transform: scale(1.05); }
+    .listing-list-card .card-body { flex: 1; padding: 20px 20px 20px 0; display: flex; flex-direction: column; }
+    .listing-list-card .card-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .listing-list-card h3 { font-size: 1.1rem; margin-bottom: 6px; }
+    .listing-list-card p { font-size: .88rem; color: var(--text-light); flex: 1; margin-bottom: 14px; }
+    .listing-list-card .card-footer { display: flex; align-items: center; justify-content: space-between; }
+
+    /* Pagination */
+    .pagination {
+      display: flex; align-items: center; justify-content: center;
+      gap: 6px; margin-top: 48px;
+    }
+    .page-btn {
+      width: 40px; height: 40px; border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      border: 1.5px solid var(--border-2); background: var(--white);
+      color: var(--text-mid); font-size: .88rem; font-weight: 600;
+      transition: var(--transition); cursor: pointer; font-family: 'Poppins', sans-serif;
+    }
+    .page-btn:hover { border-color: var(--primary); color: var(--primary-dark); }
+    .page-btn.active { background: var(--primary); border-color: var(--primary); color: var(--white); }
+    .page-btn.wide { width: auto; padding: 0 14px; }
+
+    /* Mobile sidebar toggle */
+    .sidebar-toggle {
+      display: none; align-items: center; gap: 8px;
+      background: var(--white); border: 1.5px solid var(--border-2);
+      border-radius: var(--radius-sm); padding: 9px 16px;
+      font-size: .88rem; font-weight: 600; color: var(--text);
+      cursor: pointer; transition: var(--transition);
+    }
+    .sidebar-toggle:hover { border-color: var(--primary); }
+    .sidebar-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5);
+      z-index: 200; backdrop-filter: blur(2px);
+    }
+    .sidebar-overlay.open { display: block; }
+
+    @media (max-width: 900px) {
+      .mp-layout { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .sidebar.mobile-open {
+        display: block; position: fixed; top: 0; left: 0; bottom: 0;
+        z-index: 300; width: 300px; overflow-y: auto;
+      }
+      .sidebar.mobile-open .sidebar-inner { position: static; border-radius: 0; height: 100%; }
+      .sidebar-toggle { display: flex; }
+    }
+
+    @media (max-width: 600px) {
+      .listing-list-card .card-img { width: 120px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar scrolled" id="navbar">
+  <div class="navbar-inner">
+    <a href="index.html" class="navbar-logo">
+      <div class="logo-icon">💪</div>
+      <div class="logo-text">Chick<span>pet</span></div>
+    </a>
+    <ul class="navbar-nav">
+      <li><a href="index.html" class="nav-link">Home</a></li>
+      <li><a href="marketplace.html" class="nav-link active">Browse</a></li>
+      <li><a href="sell.html" class="nav-link">Sell / Offer</a></li>
+      <li><a href="index.html#how-it-works" class="nav-link">How It Works</a></li>
+    </ul>
+    <div class="navbar-actions">
+      <a href="#" class="btn btn-outline btn-sm">Log In</a>
+      <a href="sell.html" class="btn btn-primary btn-sm"><i class="fa-solid fa-plus"></i> List Now</a>
+    </div>
+    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+<div class="mobile-nav" id="mobileNav">
+  <a href="index.html" class="nav-link">Home</a>
+  <a href="marketplace.html" class="nav-link active">Browse</a>
+  <a href="sell.html" class="nav-link">Sell / Offer</a>
+  <div class="mobile-nav-actions">
+    <a href="#" class="btn btn-outline">Log In</a>
+    <a href="sell.html" class="btn btn-primary"><i class="fa-solid fa-plus"></i> List Now</a>
+  </div>
+</div>
+
+<!-- HERO -->
+<div class="mp-hero">
+  <div class="container">
+    <h1>Browse Fitness Listings</h1>
+    <p>Discover trainers, coaches, and premium products from our community.</p>
+    <div class="search-bar">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" id="searchInput" placeholder="Search trainers, products, categories..." />
+      <select id="categorySelect">
+        <option value="">All Categories</option>
+        <option value="personal-training">Personal Training</option>
+        <option value="yoga">Yoga &amp; Pilates</option>
+        <option value="crossfit">CrossFit</option>
+        <option value="nutrition">Nutrition</option>
+        <option value="equipment">Equipment</option>
+        <option value="supplements">Supplements</option>
+        <option value="running">Running &amp; Cardio</option>
+      </select>
+      <button class="btn btn-primary" onclick="applySearch()">Search</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<section>
+  <div class="container">
+    <div class="mp-layout">
+
+      <!-- SIDEBAR OVERLAY -->
+      <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+      <!-- SIDEBAR -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-inner">
+          <div class="sidebar-header">
+            <h4>Filters</h4>
+            <button class="sidebar-reset" onclick="resetFilters()">Clear all</button>
+          </div>
+
+          <!-- Type -->
+          <div class="filter-section">
+            <h5>Type</h5>
+            <label class="filter-option">
+              <input type="radio" name="type" value="" checked onchange="filterListings()" />
+              <label>All Listings</label><span class="count">385</span>
+            </label>
+            <label class="filter-option">
+              <input type="radio" name="type" value="service" onchange="filterListings()" />
+              <label>Services (Trainers)</label><span class="count">210</span>
+            </label>
+            <label class="filter-option">
+              <input type="radio" name="type" value="product" onchange="filterListings()" />
+              <label>Products</label><span class="count">175</span>
+            </label>
+          </div>
+
+          <!-- Categories -->
+          <div class="filter-section">
+            <h5>Category</h5>
+            <label class="filter-option">
+              <input type="checkbox" value="personal-training" class="cat-filter" onchange="filterListings()" />
+              <label>Personal Training</label><span class="count">320</span>
+            </label>
+            <label class="filter-option">
+              <input type="checkbox" value="yoga" class="cat-filter" onchange="filterListings()" />
+              <label>Yoga &amp; Pilates</label><span class="count">185</span>
+            </label>
+            <label class="filter-option">
+              <input type="checkbox" value="crossfit" class="cat-filter" onchange="filterListings()" />
+              <label>CrossFit</label><span class="count">140</span>
+            </label>
+            <label class="filter-option">
+              <input type="checkbox" value="nutrition" class="cat-filter" onchange="filterListings()" />
+              <label>Nutrition Plans</label><span class="count">210</span>
+            </label>
+            <label class="filter-option">
+              <input type="checkbox" value="equipment" class="cat-filter" onchange="filterListings()" />
+              <label>Equipment</label><span class="count">420</span>
+            </label>
+            <label class="filter-option">
+              <input type="checkbox" value="supplements" class="cat-filter" onchange="filterListings()" />
+              <label>Supplements</label><span class="count">155</span>
+            </label>
+          </div>
+
+          <!-- Price -->
+          <div class="filter-section">
+            <h5>Price Range</h5>
+            <div class="price-inputs">
+              <input type="number" id="priceMin" placeholder="$0" min="0" onchange="filterListings()" />
+              <span>—</span>
+              <input type="number" id="priceMax" placeholder="$500" min="0" onchange="filterListings()" />
+            </div>
+          </div>
+
+          <!-- Rating -->
+          <div class="filter-section">
+            <h5>Min Rating</h5>
+            <div class="rating-options">
+              <label class="rating-opt"><input type="radio" name="rating" value="" checked onchange="filterListings()" /> <span class="stars">★★★★★</span><span class="lbl">Any</span></label>
+              <label class="rating-opt"><input type="radio" name="rating" value="4.5" onchange="filterListings()" /> <span class="stars">★★★★★</span><span class="lbl">4.5+</span></label>
+              <label class="rating-opt"><input type="radio" name="rating" value="4" onchange="filterListings()" /> <span class="stars">★★★★☆</span><span class="lbl">4+</span></label>
+              <label class="rating-opt"><input type="radio" name="rating" value="3" onchange="filterListings()" /> <span class="stars">★★★☆☆</span><span class="lbl">3+</span></label>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT -->
+      <div class="mp-main">
+        <div class="mp-toolbar">
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <button class="sidebar-toggle" onclick="openSidebar()"><i class="fa-solid fa-sliders"></i> Filters</button>
+            <div class="mp-results">Showing <strong id="resultCount">24</strong> results</div>
+          </div>
+          <div class="mp-controls">
+            <select class="mp-sort" id="sortSelect" onchange="filterListings()">
+              <option value="featured">Featured</option>
+              <option value="rating">Top Rated</option>
+              <option value="price-low">Price: Low to High</option>
+              <option value="price-high">Price: High to Low</option>
+              <option value="newest">Newest First</option>
+            </select>
+            <div class="view-toggle">
+              <button class="view-btn active" id="gridViewBtn" onclick="setView('grid')" title="Grid view"><i class="fa-solid fa-grip"></i></button>
+              <button class="view-btn" id="listViewBtn" onclick="setView('list')" title="List view"><i class="fa-solid fa-list"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active filter chips -->
+        <div class="active-filters" id="activeFilters"></div>
+
+        <!-- Grid view -->
+        <div class="listings-grid" id="listingsGrid"></div>
+
+        <!-- List view -->
+        <div class="listings-list" id="listingsList" style="display:none;"></div>
+
+        <!-- Pagination -->
+        <div class="pagination" id="pagination">
+          <button class="page-btn wide"><i class="fa-solid fa-chevron-left"></i></button>
+          <button class="page-btn active">1</button>
+          <button class="page-btn">2</button>
+          <button class="page-btn">3</button>
+          <span style="color:var(--text-light);">...</span>
+          <button class="page-btn">8</button>
+          <button class="page-btn wide"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer" style="margin-top: 80px;">
+  <div class="container">
+    <div class="footer-bottom" style="border-top: none; padding-top: 0;">
+      <p>© 2025 Chickpet. All rights reserved.</p>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script src="js/marketplace.js"></script>
+</body>
+</html>

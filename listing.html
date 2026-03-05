@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alex Rivera — CrossFit Coach | Chickpet</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous" />
+  <style>
+    .listing-page { padding-top: var(--nav-height); }
+
+    /* Breadcrumb */
+    .breadcrumb {
+      padding: 16px 0; display: flex; align-items: center; gap: 8px;
+      font-size: .83rem; color: var(--text-light);
+      border-bottom: 1px solid var(--border);
+    }
+    .breadcrumb a { transition: var(--transition); }
+    .breadcrumb a:hover { color: var(--primary-dark); }
+    .breadcrumb i { font-size: .65rem; }
+
+    /* Layout */
+    .listing-layout {
+      display: grid; grid-template-columns: 1fr 380px;
+      gap: 40px; align-items: start; padding: 36px 0 80px;
+    }
+
+    /* Gallery */
+    .gallery { margin-bottom: 32px; }
+    .gallery-main {
+      width: 100%; height: 400px; border-radius: var(--radius-lg);
+      overflow: hidden; position: relative; background: var(--border);
+      margin-bottom: 12px;
+    }
+    .gallery-main img { width: 100%; height: 100%; object-fit: cover; }
+    .gallery-main .badge-wrap {
+      position: absolute; top: 16px; left: 16px; display: flex; gap: 8px;
+    }
+    .gallery-thumbs { display: flex; gap: 10px; }
+    .gallery-thumb {
+      width: 80px; height: 70px; border-radius: var(--radius-sm);
+      overflow: hidden; cursor: pointer; border: 2.5px solid transparent;
+      transition: var(--transition); flex-shrink: 0; background: var(--border);
+    }
+    .gallery-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .gallery-thumb.active { border-color: var(--primary); }
+    .gallery-thumb:hover { border-color: var(--primary-light); }
+
+    /* Content sections */
+    .content-section { margin-bottom: 36px; }
+    .content-section h2 { font-size: 1.3rem; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+
+    /* Info row */
+    .info-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+    .info-chip {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: var(--bg-2); border: 1px solid var(--border);
+      border-radius: var(--radius-full); padding: 7px 14px;
+      font-size: .82rem; font-weight: 500; color: var(--text-mid);
+    }
+    .info-chip i { color: var(--primary); font-size: .85rem; }
+
+    /* About trainer */
+    .trainer-profile {
+      display: flex; align-items: center; gap: 16px; margin-bottom: 20px;
+    }
+    .trainer-profile img {
+      width: 72px; height: 72px; border-radius: 50%;
+      object-fit: cover; border: 3px solid var(--primary-light);
+    }
+    .trainer-profile .name { font-size: 1.1rem; font-weight: 700; margin-bottom: 4px; }
+    .trainer-profile .meta { font-size: .83rem; color: var(--text-light); }
+    .trainer-profile .meta span { color: var(--primary-dark); font-weight: 600; }
+
+    /* What's included */
+    .includes-list { display: flex; flex-direction: column; gap: 10px; }
+    .include-item {
+      display: flex; align-items: flex-start; gap: 12px; padding: 14px;
+      background: var(--bg-2); border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+    .include-item i { color: var(--success); font-size: 1rem; margin-top: 2px; flex-shrink: 0; }
+    .include-item div { }
+    .include-item strong { font-size: .9rem; display: block; margin-bottom: 2px; }
+    .include-item span { font-size: .82rem; color: var(--text-light); }
+
+    /* Reviews */
+    .reviews-summary {
+      display: flex; align-items: center; gap: 32px;
+      background: linear-gradient(135deg, #FFF8E8 0%, #FFF3D0 100%);
+      border: 1px solid rgba(245,166,35,.2);
+      border-radius: var(--radius-lg); padding: 24px; margin-bottom: 24px;
+    }
+    .reviews-summary .big-rating {
+      text-align: center; flex-shrink: 0;
+    }
+    .reviews-summary .big-rating .num {
+      font-family: 'Poppins', sans-serif; font-size: 3rem; font-weight: 800; color: var(--dark); line-height: 1;
+    }
+    .reviews-summary .big-rating .stars { color: var(--primary); font-size: 1.1rem; margin: 6px 0; }
+    .reviews-summary .big-rating .count { font-size: .78rem; color: var(--text-light); }
+    .rating-bars { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+    .rating-bar-row {
+      display: flex; align-items: center; gap: 10px; font-size: .78rem;
+    }
+    .rating-bar-row .label { width: 20px; text-align: right; font-weight: 600; color: var(--text-mid); }
+    .rating-bar-row .bar { flex: 1; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+    .rating-bar-row .fill { height: 100%; background: var(--primary); border-radius: 4px; }
+    .rating-bar-row .pct { width: 30px; color: var(--text-light); }
+
+    .review-card { padding: 22px 0; border-bottom: 1px solid var(--border); }
+    .review-card:last-child { border-bottom: none; }
+    .review-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .review-author { display: flex; align-items: center; gap: 12px; }
+    .review-author img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; }
+    .review-author .name { font-weight: 600; font-size: .9rem; }
+    .review-author .date { font-size: .75rem; color: var(--text-light); margin-top: 2px; }
+    .review-stars { color: var(--primary); font-size: .82rem; }
+    .review-card p { font-size: .9rem; color: var(--text-mid); line-height: 1.7; }
+    .review-helpful { font-size: .78rem; color: var(--text-light); margin-top: 10px; }
+    .review-helpful button { background: none; border: 1px solid var(--border-2); border-radius: var(--radius-full); padding: 3px 10px; font-size: .75rem; cursor: pointer; transition: var(--transition); }
+    .review-helpful button:hover { border-color: var(--primary); color: var(--primary-dark); }
+
+    /* ---- BOOKING SIDEBAR ---- */
+    .booking-card {
+      background: var(--white); border: 1px solid var(--border);
+      border-radius: var(--radius-xl); overflow: hidden;
+      position: sticky; top: calc(var(--nav-height) + 20px);
+      box-shadow: var(--shadow-md);
+    }
+    .booking-header {
+      padding: 24px; background: linear-gradient(135deg, var(--dark) 0%, var(--dark-3) 100%);
+    }
+    .booking-header .price {
+      font-family: 'Poppins', sans-serif; font-size: 2rem;
+      font-weight: 800; color: var(--white);
+    }
+    .booking-header .price span { font-size: 1rem; font-weight: 400; color: rgba(255,255,255,.6); }
+    .booking-header .badges { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .booking-body { padding: 24px; }
+    .booking-feature {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
+      font-size: .88rem; color: var(--text-mid);
+    }
+    .booking-feature i { width: 20px; color: var(--primary); font-size: .9rem; }
+    .booking-divider { border: none; border-top: 1px solid var(--border); margin: 18px 0; }
+    .session-options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+    .session-opt {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 14px; border: 2px solid var(--border-2);
+      border-radius: var(--radius); cursor: pointer; transition: var(--transition);
+    }
+    .session-opt:hover { border-color: var(--primary-light); }
+    .session-opt.selected { border-color: var(--primary); background: #FFF8E8; }
+    .session-opt input { display: none; }
+    .session-opt .s-label { font-size: .88rem; font-weight: 600; }
+    .session-opt .s-price { font-family: 'Poppins', sans-serif; font-weight: 700; color: var(--primary-dark); }
+    .booking-body .btn { width: 100%; margin-bottom: 10px; }
+    .booking-note { text-align: center; font-size: .78rem; color: var(--text-light); }
+    .booking-note i { color: var(--success); }
+
+    /* Share / save */
+    .listing-actions { display: flex; gap: 10px; margin-bottom: 24px; }
+
+    /* Tags */
+    .listing-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .listing-tag {
+      background: var(--bg-2); border: 1px solid var(--border);
+      border-radius: var(--radius-full); padding: 5px 14px;
+      font-size: .78rem; color: var(--text-mid); transition: var(--transition);
+      cursor: pointer;
+    }
+    .listing-tag:hover { background: var(--primary-light); border-color: var(--primary-light); color: var(--primary-dark); }
+
+    /* Related */
+    .related-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+    @media (max-width: 1024px) {
+      .listing-layout { grid-template-columns: 1fr; }
+      .booking-card { position: static; }
+      .related-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .gallery-main { height: 260px; }
+      .reviews-summary { flex-direction: column; gap: 16px; }
+      .related-grid { grid-template-columns: 1fr; }
+      .listing-actions { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body class="listing-page">
+
+<!-- NAVBAR -->
+<nav class="navbar scrolled" id="navbar">
+  <div class="navbar-inner">
+    <a href="index.html" class="navbar-logo">
+      <div class="logo-icon">💪</div>
+      <div class="logo-text">Chick<span>pet</span></div>
+    </a>
+    <ul class="navbar-nav">
+      <li><a href="index.html" class="nav-link">Home</a></li>
+      <li><a href="marketplace.html" class="nav-link active">Browse</a></li>
+      <li><a href="sell.html" class="nav-link">Sell / Offer</a></li>
+    </ul>
+    <div class="navbar-actions">
+      <a href="#" class="btn btn-outline btn-sm">Log In</a>
+      <a href="sell.html" class="btn btn-primary btn-sm"><i class="fa-solid fa-plus"></i> List Now</a>
+    </div>
+    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+<div class="mobile-nav" id="mobileNav">
+  <a href="index.html" class="nav-link">Home</a>
+  <a href="marketplace.html" class="nav-link active">Browse</a>
+  <a href="sell.html" class="nav-link">Sell / Offer</a>
+</div>
+
+<div class="container">
+
+  <!-- Breadcrumb -->
+  <div class="breadcrumb">
+    <a href="index.html">Home</a>
+    <i class="fa-solid fa-chevron-right"></i>
+    <a href="marketplace.html">Browse</a>
+    <i class="fa-solid fa-chevron-right"></i>
+    <a href="marketplace.html?cat=crossfit">CrossFit</a>
+    <i class="fa-solid fa-chevron-right"></i>
+    <span>Alex Rivera — CrossFit Coach</span>
+  </div>
+
+  <div class="listing-layout">
+
+    <!-- LEFT CONTENT -->
+    <div>
+
+      <!-- GALLERY -->
+      <div class="gallery">
+        <div class="gallery-main">
+          <img id="mainImg" src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800" alt="Training session" />
+          <div class="badge-wrap">
+            <span class="tag tag--gold">Top Seller</span>
+            <span class="tag tag--green">Verified</span>
+          </div>
+        </div>
+        <div class="gallery-thumbs">
+          <div class="gallery-thumb active" onclick="swapImg(this, 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800')">
+            <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=200" alt="" />
+          </div>
+          <div class="gallery-thumb" onclick="swapImg(this, 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=800')">
+            <img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=200" alt="" />
+          </div>
+          <div class="gallery-thumb" onclick="swapImg(this, 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=800')">
+            <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=200" alt="" />
+          </div>
+          <div class="gallery-thumb" onclick="swapImg(this, 'https://images.unsplash.com/photo-1581009137042-c552e485697a?w=800')">
+            <img src="https://images.unsplash.com/photo-1581009137042-c552e485697a?w=200" alt="" />
+          </div>
+        </div>
+      </div>
+
+      <!-- HEADING & ACTIONS -->
+      <div style="margin-bottom: 20px;">
+        <div style="display:flex; align-items:flex-start; justify-content:space-between; gap: 16px; flex-wrap: wrap;">
+          <div>
+            <h1 style="font-size: 1.75rem; margin-bottom: 8px;">12-Week CrossFit &amp; Strength Transformation</h1>
+            <div style="display:flex; align-items:center; gap: 16px; flex-wrap: wrap;">
+              <div class="rating">
+                <span class="stars">★★★★★</span>
+                <strong>4.9</strong>
+                <span class="count">(128 reviews)</span>
+              </div>
+              <span style="color:var(--text-light); font-size:.85rem;"><i class="fa-solid fa-location-dot" style="color:var(--primary);"></i> New York, NY · Online</span>
+              <span style="color:var(--text-light); font-size:.85rem;"><i class="fa-solid fa-calendar-check" style="color:var(--primary);"></i> 340 bookings</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="listing-actions">
+        <button class="btn btn-outline btn-sm" onclick="toggleWishlist(this)"><i class="fa-regular fa-heart"></i> Save</button>
+        <button class="btn btn-outline btn-sm" onclick="shareListning()"><i class="fa-solid fa-share-nodes"></i> Share</button>
+        <button class="btn btn-outline btn-sm"><i class="fa-regular fa-flag"></i> Report</button>
+      </div>
+
+      <!-- INFO CHIPS -->
+      <div class="info-chips">
+        <div class="info-chip"><i class="fa-solid fa-clock"></i> 12 weeks</div>
+        <div class="info-chip"><i class="fa-solid fa-dumbbell"></i> CrossFit · Strength</div>
+        <div class="info-chip"><i class="fa-solid fa-signal"></i> All levels</div>
+        <div class="info-chip"><i class="fa-solid fa-video"></i> Online &amp; In-person</div>
+        <div class="info-chip"><i class="fa-solid fa-language"></i> English</div>
+      </div>
+
+      <!-- TRAINER -->
+      <div class="content-section">
+        <h2>About the Trainer</h2>
+        <div class="trainer-profile">
+          <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Alex Rivera" />
+          <div>
+            <div class="name">Alex Rivera <span class="tag tag--green" style="font-size:.65rem; vertical-align: middle;">✓ Verified</span></div>
+            <div class="meta">CrossFit Level 2 · NSCA-CSCS · <span>8 years experience</span></div>
+            <div class="meta" style="margin-top: 4px;"><i class="fa-solid fa-star" style="color:var(--primary);"></i> 4.9 · 128 reviews · 340 clients helped</div>
+          </div>
+        </div>
+        <p>I'm Alex, a certified CrossFit Level 2 coach and NSCA Strength & Conditioning Specialist with 8 years of transforming bodies and building confidence. I specialize in evidence-based programming that blends functional fitness with progressive strength training. Whether you're brand new to the barbell or looking to smash your next PR, I'll build a personalized plan around your life and goals.</p>
+      </div>
+
+      <!-- DESCRIPTION -->
+      <div class="content-section">
+        <h2>About This Program</h2>
+        <p style="margin-bottom: 14px;">This 12-week program is designed to completely transform your physique and performance through a combination of CrossFit-style conditioning and structured strength training. No two weeks are the same — everything is periodized for continuous progression.</p>
+        <p style="margin-bottom: 14px;">Each week includes 4 training sessions, 2 mobility/recovery sessions, and a full nutrition guide. You'll have direct access to me through our private messaging portal for form checks, questions, and motivation.</p>
+        <p>Whether you're training in a CrossFit box or a standard gym, the program adapts to your equipment. All workouts include scaling options for every level.</p>
+      </div>
+
+      <!-- WHAT'S INCLUDED -->
+      <div class="content-section">
+        <h2>What's Included</h2>
+        <div class="includes-list">
+          <div class="include-item">
+            <i class="fa-solid fa-check-circle"></i>
+            <div><strong>84 Custom Workouts</strong><span>4 sessions/week × 12 weeks — fully periodized and progressive</span></div>
+          </div>
+          <div class="include-item">
+            <i class="fa-solid fa-check-circle"></i>
+            <div><strong>Personalized Nutrition Plan</strong><span>Macro targets, meal timing, and supplement guidance tailored to your goals</span></div>
+          </div>
+          <div class="include-item">
+            <i class="fa-solid fa-check-circle"></i>
+            <div><strong>Weekly Check-Ins</strong><span>30-minute video call every week to review progress and adjust the plan</span></div>
+          </div>
+          <div class="include-item">
+            <i class="fa-solid fa-check-circle"></i>
+            <div><strong>Unlimited Messaging</strong><span>Direct access to Alex via the Chickpet portal — 24-hour response guarantee</span></div>
+          </div>
+          <div class="include-item">
+            <i class="fa-solid fa-check-circle"></i>
+            <div><strong>Video Library Access</strong><span>140+ technique videos for every movement in the program</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAGS -->
+      <div class="content-section">
+        <h2>Tags</h2>
+        <div class="listing-tags">
+          <span class="listing-tag">crossfit</span>
+          <span class="listing-tag">strength training</span>
+          <span class="listing-tag">weight loss</span>
+          <span class="listing-tag">muscle gain</span>
+          <span class="listing-tag">12 weeks</span>
+          <span class="listing-tag">online coaching</span>
+          <span class="listing-tag">nutrition</span>
+          <span class="listing-tag">beginner friendly</span>
+        </div>
+      </div>
+
+      <!-- REVIEWS -->
+      <div class="content-section">
+        <h2>Reviews</h2>
+        <div class="reviews-summary">
+          <div class="big-rating">
+            <div class="num">4.9</div>
+            <div class="stars">★★★★★</div>
+            <div class="count">128 reviews</div>
+          </div>
+          <div class="rating-bars">
+            <div class="rating-bar-row"><span class="label">5</span><div class="bar"><div class="fill" style="width:88%"></div></div><span class="pct">88%</span></div>
+            <div class="rating-bar-row"><span class="label">4</span><div class="bar"><div class="fill" style="width:9%"></div></div><span class="pct">9%</span></div>
+            <div class="rating-bar-row"><span class="label">3</span><div class="bar"><div class="fill" style="width:2%"></div></div><span class="pct">2%</span></div>
+            <div class="rating-bar-row"><span class="label">2</span><div class="bar"><div class="fill" style="width:1%"></div></div><span class="pct">1%</span></div>
+            <div class="rating-bar-row"><span class="label">1</span><div class="bar"><div class="fill" style="width:0%"></div></div><span class="pct">0%</span></div>
+          </div>
+        </div>
+
+        <div class="review-card">
+          <div class="review-header">
+            <div class="review-author">
+              <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Sarah" />
+              <div><div class="name">Sarah T.</div><div class="date">February 2025</div></div>
+            </div>
+            <div class="review-stars">★★★★★</div>
+          </div>
+          <p>Absolutely life-changing program. I've tried so many online coaches before and none came close to Alex's level of detail and support. Down 14 kg and stronger than ever. The weekly calls were my favourite part — Alex genuinely cares about your results.</p>
+          <div class="review-helpful">Helpful? <button onclick="markHelpful(this)">👍 Yes (24)</button></div>
+        </div>
+
+        <div class="review-card">
+          <div class="review-header">
+            <div class="review-author">
+              <img src="https://randomuser.me/api/portraits/men/67.jpg" alt="James" />
+              <div><div class="name">James K.</div><div class="date">January 2025</div></div>
+            </div>
+            <div class="review-stars">★★★★★</div>
+          </div>
+          <p>The workouts are tough but perfectly programmed. I never felt beat up — just progressively stronger. Alex's technique videos are incredibly detailed. Hit a 120 kg deadlift PR in week 10. Signing up for the next cycle immediately!</p>
+          <div class="review-helpful">Helpful? <button onclick="markHelpful(this)">👍 Yes (18)</button></div>
+        </div>
+
+        <div class="review-card">
+          <div class="review-header">
+            <div class="review-author">
+              <img src="https://randomuser.me/api/portraits/women/22.jpg" alt="Priya" />
+              <div><div class="name">Priya S.</div><div class="date">December 2024</div></div>
+            </div>
+            <div class="review-stars">★★★★★</div>
+          </div>
+          <p>As a complete beginner I was nervous, but Alex made everything approachable. The scaling options meant I could actually do every workout. Four months later I'm a CrossFit convert. Cannot recommend enough!</p>
+          <div class="review-helpful">Helpful? <button onclick="markHelpful(this)">👍 Yes (11)</button></div>
+        </div>
+
+        <button class="btn btn-outline" style="margin-top: 16px;">Load more reviews</button>
+      </div>
+
+    </div>
+
+    <!-- BOOKING SIDEBAR -->
+    <div>
+      <div class="booking-card">
+        <div class="booking-header">
+          <div class="price">$55 <span>/ session</span></div>
+          <div class="badges">
+            <span class="tag tag--dark"><i class="fa-solid fa-star"></i> 4.9 · 128 reviews</span>
+            <span class="tag tag--gold">Top Seller</span>
+          </div>
+        </div>
+        <div class="booking-body">
+          <div class="booking-feature"><i class="fa-solid fa-clock"></i> 12-week transformation program</div>
+          <div class="booking-feature"><i class="fa-solid fa-video"></i> Online + in-person options</div>
+          <div class="booking-feature"><i class="fa-solid fa-comments"></i> Unlimited messaging included</div>
+          <div class="booking-feature"><i class="fa-solid fa-rotate-left"></i> Full refund within 7 days</div>
+          <div class="booking-feature"><i class="fa-solid fa-shield-halved"></i> Chickpet Buyer Protection</div>
+
+          <hr class="booking-divider" />
+
+          <div style="font-size: .85rem; font-weight: 600; color: var(--dark); margin-bottom: 12px;">Choose a package:</div>
+          <div class="session-options">
+            <label class="session-opt selected">
+              <input type="radio" name="package" value="single" checked />
+              <div>
+                <div class="s-label">Single Session</div>
+                <div style="font-size:.75rem; color:var(--text-light);">1-hour coaching call</div>
+              </div>
+              <div class="s-price">$55</div>
+            </label>
+            <label class="session-opt">
+              <input type="radio" name="package" value="monthly" />
+              <div>
+                <div class="s-label">Monthly Coaching</div>
+                <div style="font-size:.75rem; color:var(--text-light);">4 sessions + nutrition plan</div>
+              </div>
+              <div class="s-price">$180</div>
+            </label>
+            <label class="session-opt">
+              <input type="radio" name="package" value="full" />
+              <div>
+                <div class="s-label">Full 12-Week Program <span class="tag tag--gold" style="font-size:.6rem;">BEST VALUE</span></div>
+                <div style="font-size:.75rem; color:var(--text-light);">Everything included</div>
+              </div>
+              <div class="s-price">$480</div>
+            </label>
+          </div>
+
+          <button class="btn btn-primary btn-lg" onclick="bookNow()"><i class="fa-solid fa-bolt"></i> Book Now</button>
+          <button class="btn btn-outline" onclick="messageTrainer()"><i class="fa-regular fa-comment"></i> Message Alex</button>
+
+          <p class="booking-note"><i class="fa-solid fa-lock"></i> Secure checkout · No charges until confirmed</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RELATED -->
+  <section class="section section--warm" style="margin: 0 calc(-1 * clamp(16px, 4vw, 48px)); padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px);">
+    <div class="section-header">
+      <div class="eyebrow">More Like This</div>
+      <h2>Related Listings</h2>
+    </div>
+    <div class="related-grid" id="relatedGrid"></div>
+  </section>
+
+</div>
+
+<!-- FOOTER -->
+<footer class="footer" style="margin-top: 0;">
+  <div class="container">
+    <div class="footer-bottom" style="border-top: none; padding-top: 0;">
+      <p>© 2025 Chickpet. All rights reserved.</p>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="marketplace.html">Marketplace</a>
+        <a href="#">Privacy</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<div class="toast-container" id="toastContainer"></div>
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script src="js/listing.js"></script>
+</body>
+</html>

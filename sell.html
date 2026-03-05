@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>List Your Service — Chickpet</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous" />
+  <style>
+    .sell-hero {
+      background: linear-gradient(135deg, var(--dark) 0%, var(--dark-3) 100%);
+      padding: calc(var(--nav-height) + 50px) 0 60px;
+      text-align: center;
+    }
+    .sell-hero h1 { color: var(--white); margin-bottom: 12px; }
+    .sell-hero p { color: rgba(255,255,255,.6); max-width: 520px; margin: 0 auto; font-size: 1.05rem; }
+
+    /* Steps progress */
+    .progress-steps {
+      display: flex; align-items: center; justify-content: center;
+      gap: 0; margin: 40px 0;
+    }
+    .prog-step {
+      display: flex; align-items: center; gap: 10px; position: relative;
+    }
+    .prog-step::after {
+      content: ''; display: block; width: 80px; height: 2px;
+      background: var(--border-2); margin: 0 8px;
+    }
+    .prog-step:last-child::after { display: none; }
+    .prog-num {
+      width: 38px; height: 38px; border-radius: 50%;
+      border: 2px solid var(--border-2);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Poppins', sans-serif; font-size: .88rem; font-weight: 700;
+      background: var(--white); color: var(--text-light);
+      transition: var(--transition); flex-shrink: 0;
+    }
+    .prog-lbl { font-size: .8rem; font-weight: 600; color: var(--text-light); white-space: nowrap; transition: var(--transition); }
+    .prog-step.active .prog-num { background: var(--primary); border-color: var(--primary); color: var(--white); }
+    .prog-step.active .prog-lbl { color: var(--primary-dark); }
+    .prog-step.done .prog-num { background: var(--success); border-color: var(--success); color: var(--white); }
+    .prog-step.done .prog-num::before { content: '✓'; }
+    .prog-step.done .prog-lbl { color: var(--success); }
+    .prog-step.done::after { background: var(--success); opacity: .5; }
+
+    /* Form layout */
+    .sell-layout {
+      display: grid; grid-template-columns: 1fr 360px;
+      gap: 32px; align-items: start; padding: 48px 0 80px;
+    }
+
+    /* Form card */
+    .form-card {
+      background: var(--white); border: 1px solid var(--border);
+      border-radius: var(--radius-xl); overflow: hidden;
+    }
+    .form-step { display: none; }
+    .form-step.active { display: block; }
+    .form-step-header {
+      padding: 28px 32px; border-bottom: 1px solid var(--border);
+      background: linear-gradient(135deg, #FAFAF8 0%, var(--white) 100%);
+    }
+    .form-step-header .step-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--primary-light); color: var(--primary-dark);
+      border-radius: var(--radius-full); padding: 4px 12px;
+      font-size: .75rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .06em; margin-bottom: 10px;
+    }
+    .form-step-header h3 { margin-bottom: 4px; }
+    .form-step-header p { font-size: .9rem; }
+    .form-body { padding: 32px; }
+
+    /* Type selector */
+    .type-selector { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 28px; }
+    .type-card {
+      border: 2.5px solid var(--border-2); border-radius: var(--radius-lg);
+      padding: 24px; cursor: pointer; text-align: center;
+      transition: var(--transition);
+    }
+    .type-card:hover { border-color: var(--primary-light); }
+    .type-card.selected { border-color: var(--primary); background: linear-gradient(135deg, #FFF8E8 0%, #FFF3D0 100%); }
+    .type-card .type-icon { font-size: 2.4rem; margin-bottom: 12px; }
+    .type-card h4 { font-size: 1rem; margin-bottom: 6px; }
+    .type-card p { font-size: .82rem; color: var(--text-light); }
+    .type-card input { display: none; }
+
+    /* Form fields */
+    .form-group { margin-bottom: 22px; }
+    .form-group label {
+      display: block; font-size: .85rem; font-weight: 600;
+      color: var(--dark); margin-bottom: 8px;
+    }
+    .form-group label .required { color: var(--accent); }
+    .form-group input[type="text"],
+    .form-group input[type="number"],
+    .form-group input[type="email"],
+    .form-group input[type="url"],
+    .form-group select,
+    .form-group textarea {
+      width: 100%; padding: 12px 16px; border: 1.5px solid var(--border-2);
+      border-radius: var(--radius); font-size: .92rem; outline: none;
+      transition: var(--transition); background: var(--bg);
+      color: var(--text); font-family: 'Inter', sans-serif;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--primary); background: var(--white);
+      box-shadow: 0 0 0 3px rgba(245,166,35,.12);
+    }
+    .form-group textarea { min-height: 120px; resize: vertical; }
+    .form-group .hint { font-size: .78rem; color: var(--text-light); margin-top: 6px; }
+    .form-group.error input,
+    .form-group.error textarea,
+    .form-group.error select { border-color: var(--error); }
+    .form-group .error-msg { font-size: .78rem; color: var(--error); margin-top: 6px; display: none; }
+    .form-group.error .error-msg { display: block; }
+
+    /* Price types */
+    .price-type-tabs {
+      display: flex; gap: 6px; margin-bottom: 14px;
+    }
+    .price-tab {
+      padding: 7px 16px; border-radius: var(--radius-full);
+      border: 1.5px solid var(--border-2); font-size: .82rem;
+      font-weight: 600; cursor: pointer; transition: var(--transition);
+      background: var(--white); color: var(--text-light);
+    }
+    .price-tab.active {
+      background: var(--primary); border-color: var(--primary); color: var(--white);
+    }
+
+    /* Tags input */
+    .tags-input-wrap {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      padding: 10px 12px; border: 1.5px solid var(--border-2);
+      border-radius: var(--radius); background: var(--bg);
+      transition: var(--transition); min-height: 48px;
+    }
+    .tags-input-wrap:focus-within { border-color: var(--primary); background: var(--white); }
+    .tags-input-wrap .tag-chip {
+      background: var(--primary-light); color: var(--primary-dark);
+      border-radius: var(--radius-full); padding: 3px 10px 3px 12px;
+      font-size: .78rem; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .tags-input-wrap .tag-chip button { border: none; background: none; cursor: pointer; font-size: .7rem; padding: 0; color: var(--primary-dark); }
+    .tags-input-wrap input {
+      border: none !important; background: none !important;
+      outline: none; padding: 2px 4px !important; font-size: .88rem;
+      min-width: 120px; color: var(--text);
+    }
+
+    /* Image upload */
+    .upload-zone {
+      border: 2px dashed var(--border-2); border-radius: var(--radius-lg);
+      padding: 36px 24px; text-align: center; cursor: pointer;
+      transition: var(--transition); background: var(--bg-2);
+    }
+    .upload-zone:hover, .upload-zone.drag-over {
+      border-color: var(--primary); background: #FFF8E8;
+    }
+    .upload-zone .upload-icon { font-size: 2.2rem; color: var(--text-light); margin-bottom: 14px; }
+    .upload-zone h4 { margin-bottom: 8px; }
+    .upload-zone p { font-size: .85rem; color: var(--text-light); }
+    .upload-zone input[type="file"] { display: none; }
+    .uploaded-preview { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    .preview-thumb {
+      width: 80px; height: 80px; border-radius: var(--radius-sm);
+      background: var(--border); position: relative; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+    }
+    .preview-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .preview-thumb .remove-btn {
+      position: absolute; top: 4px; right: 4px;
+      width: 22px; height: 22px; border-radius: 50%;
+      background: rgba(0,0,0,.6); color: white;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .65rem; cursor: pointer; border: none; transition: var(--transition);
+    }
+    .preview-thumb .remove-btn:hover { background: var(--accent); }
+
+    /* Form navigation */
+    .form-nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 24px 32px; border-top: 1px solid var(--border);
+      background: var(--bg-2);
+    }
+
+    /* Sidebar preview */
+    .preview-card {
+      background: var(--white); border: 1px solid var(--border);
+      border-radius: var(--radius-xl); overflow: hidden;
+      position: sticky; top: calc(var(--nav-height) + 20px);
+    }
+    .preview-card-header {
+      padding: 20px 24px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .preview-card-header h4 { font-size: .95rem; }
+    .preview-card-header .live-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--success);
+      box-shadow: 0 0 0 3px rgba(46,204,113,.25); animation: blink 2s ease-in-out infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+    .preview-content { padding: 24px; }
+    .preview-img-placeholder {
+      width: 100%; height: 160px; border-radius: var(--radius);
+      background: linear-gradient(135deg, var(--border) 0%, var(--bg-2) 100%);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3rem; margin-bottom: 16px;
+    }
+    .preview-title { font-size: 1rem; font-weight: 700; color: var(--dark); margin-bottom: 6px; min-height: 20px; }
+    .preview-desc { font-size: .82rem; color: var(--text-light); margin-bottom: 14px; min-height: 40px; line-height: 1.6; }
+    .preview-price { font-family: 'Poppins', sans-serif; font-size: 1.3rem; font-weight: 800; color: var(--dark); }
+
+    /* Seller benefits */
+    .seller-benefits {
+      background: var(--white); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 24px; margin-top: 16px;
+    }
+    .seller-benefits h5 { font-size: .85rem; text-transform: uppercase; letter-spacing: .07em; color: var(--text-light); margin-bottom: 16px; }
+    .benefit-item {
+      display: flex; align-items: flex-start; gap: 10px; margin-bottom: 14px;
+    }
+    .benefit-item:last-child { margin-bottom: 0; }
+    .benefit-item i { color: var(--success); font-size: .9rem; margin-top: 2px; }
+    .benefit-item span { font-size: .85rem; color: var(--text-mid); }
+
+    /* Success screen */
+    .success-screen {
+      display: none; text-align: center; padding: 60px 32px;
+    }
+    .success-screen .success-icon {
+      width: 80px; height: 80px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--success) 0%, #27AE60 100%);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem; color: white; margin: 0 auto 24px;
+      animation: pop 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    @keyframes pop { 0%{transform:scale(0)} 70%{transform:scale(1.15)} 100%{transform:scale(1)} }
+    .success-screen h3 { margin-bottom: 10px; }
+    .success-screen p { margin-bottom: 28px; }
+    .success-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+    @media (max-width: 900px) {
+      .sell-layout { grid-template-columns: 1fr; }
+      .preview-card { position: static; }
+      .progress-steps { flex-wrap: wrap; gap: 16px; }
+      .prog-step::after { display: none; }
+    }
+    @media (max-width: 600px) {
+      .type-selector { grid-template-columns: 1fr; }
+      .form-body { padding: 20px; }
+      .form-nav { padding: 16px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar scrolled" id="navbar">
+  <div class="navbar-inner">
+    <a href="index.html" class="navbar-logo">
+      <div class="logo-icon">💪</div>
+      <div class="logo-text">Chick<span>pet</span></div>
+    </a>
+    <ul class="navbar-nav">
+      <li><a href="index.html" class="nav-link">Home</a></li>
+      <li><a href="marketplace.html" class="nav-link">Browse</a></li>
+      <li><a href="sell.html" class="nav-link active">Sell / Offer</a></li>
+    </ul>
+    <div class="navbar-actions">
+      <a href="#" class="btn btn-outline btn-sm">Log In</a>
+      <a href="sell.html" class="btn btn-primary btn-sm"><i class="fa-solid fa-plus"></i> List Now</a>
+    </div>
+    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+<div class="mobile-nav" id="mobileNav">
+  <a href="index.html" class="nav-link">Home</a>
+  <a href="marketplace.html" class="nav-link">Browse</a>
+  <a href="sell.html" class="nav-link active">Sell / Offer</a>
+</div>
+
+<!-- HERO -->
+<div class="sell-hero">
+  <div class="container">
+    <h1>List Your Fitness Offering</h1>
+    <p>Reach thousands of fitness enthusiasts looking for exactly what you offer. Free to list, always.</p>
+  </div>
+</div>
+
+<!-- PROGRESS -->
+<div class="container">
+  <div class="progress-steps" id="progressSteps">
+    <div class="prog-step active" id="pstep1">
+      <div class="prog-num">1</div>
+      <span class="prog-lbl">Listing Type</span>
+    </div>
+    <div class="prog-step" id="pstep2">
+      <div class="prog-num">2</div>
+      <span class="prog-lbl">Details</span>
+    </div>
+    <div class="prog-step" id="pstep3">
+      <div class="prog-num">3</div>
+      <span class="prog-lbl">Pricing</span>
+    </div>
+    <div class="prog-step" id="pstep4">
+      <div class="prog-num">4</div>
+      <span class="prog-lbl">Media</span>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="container">
+  <div class="sell-layout">
+
+    <!-- FORM -->
+    <div class="form-card" id="formCard">
+
+      <!-- Step 1: Type -->
+      <div class="form-step active" id="step1">
+        <div class="form-step-header">
+          <div class="step-badge"><i class="fa-solid fa-list-ul"></i> Step 1 of 4</div>
+          <h3>What are you listing?</h3>
+          <p>Choose whether you're offering a service or selling a product.</p>
+        </div>
+        <div class="form-body">
+          <div class="type-selector">
+            <label class="type-card selected" id="serviceCard">
+              <input type="radio" name="listingType" value="service" checked />
+              <div class="type-icon">🏋️</div>
+              <h4>Service / Training</h4>
+              <p>Offer personal training, coaching sessions, nutrition plans, or online programs.</p>
+            </label>
+            <label class="type-card" id="productCard">
+              <input type="radio" name="listingType" value="product" />
+              <div class="type-icon">🛍️</div>
+              <h4>Fitness Product</h4>
+              <p>Sell equipment, supplements, sportswear, or any physical fitness item.</p>
+            </label>
+          </div>
+
+          <div class="form-group">
+            <label>Category <span class="required">*</span></label>
+            <select id="categoryField" required>
+              <option value="">Select a category...</option>
+              <option value="personal-training">Personal Training</option>
+              <option value="yoga">Yoga &amp; Pilates</option>
+              <option value="crossfit">CrossFit &amp; HIIT</option>
+              <option value="nutrition">Nutrition &amp; Diet</option>
+              <option value="equipment">Gym Equipment</option>
+              <option value="supplements">Supplements</option>
+              <option value="running">Running &amp; Cardio</option>
+              <option value="sports">Sports Coaching</option>
+              <option value="wellness">Wellness &amp; Mindfulness</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-nav">
+          <span></span>
+          <button class="btn btn-primary" onclick="nextStep(1)">Continue <i class="fa-solid fa-arrow-right"></i></button>
+        </div>
+      </div>
+
+      <!-- Step 2: Details -->
+      <div class="form-step" id="step2">
+        <div class="form-step-header">
+          <div class="step-badge"><i class="fa-solid fa-pen"></i> Step 2 of 4</div>
+          <h3>Listing Details</h3>
+          <p>Give your listing a compelling title and description.</p>
+        </div>
+        <div class="form-body">
+          <div class="form-group" id="titleGroup">
+            <label>Listing Title <span class="required">*</span></label>
+            <input type="text" id="titleField" placeholder="e.g. 12-Week Strength Transformation Program" maxlength="80" oninput="updatePreview()" />
+            <div class="hint">0/80 characters — be specific and compelling</div>
+            <div class="error-msg">Please enter a title</div>
+          </div>
+
+          <div class="form-group" id="descGroup">
+            <label>Description <span class="required">*</span></label>
+            <textarea id="descField" placeholder="Describe your offering in detail. What will clients gain? What's included? What's your experience?..." oninput="updatePreview()"></textarea>
+            <div class="hint">Minimum 50 characters. Be detailed — good descriptions convert 3× better.</div>
+            <div class="error-msg">Please write a description (min 50 chars)</div>
+          </div>
+
+          <div class="form-group">
+            <label>Tags (press Enter to add)</label>
+            <div class="tags-input-wrap" id="tagsWrap">
+              <input type="text" id="tagInput" placeholder="e.g. weight loss, beginner..." onkeydown="handleTagKey(event)" />
+            </div>
+            <div class="hint">Add up to 8 relevant tags to help people find your listing</div>
+          </div>
+
+          <div class="form-group">
+            <label>Location</label>
+            <input type="text" id="locationField" placeholder="City, State — or 'Online / Remote'" />
+          </div>
+        </div>
+        <div class="form-nav">
+          <button class="btn btn-outline" onclick="prevStep(2)"><i class="fa-solid fa-arrow-left"></i> Back</button>
+          <button class="btn btn-primary" onclick="nextStep(2)">Continue <i class="fa-solid fa-arrow-right"></i></button>
+        </div>
+      </div>
+
+      <!-- Step 3: Pricing -->
+      <div class="form-step" id="step3">
+        <div class="form-step-header">
+          <div class="step-badge"><i class="fa-solid fa-dollar-sign"></i> Step 3 of 4</div>
+          <h3>Set Your Price</h3>
+          <p>Choose a pricing model that works for your offering.</p>
+        </div>
+        <div class="form-body">
+          <div class="form-group">
+            <label>Pricing Model</label>
+            <div class="price-type-tabs">
+              <button class="price-tab active" onclick="setPriceType('fixed', this)">Fixed Price</button>
+              <button class="price-tab" onclick="setPriceType('per-session', this)">Per Session</button>
+              <button class="price-tab" onclick="setPriceType('monthly', this)">Monthly</button>
+              <button class="price-tab" onclick="setPriceType('free', this)">Free</button>
+            </div>
+          </div>
+
+          <div class="form-group" id="priceGroup">
+            <label>Price (USD) <span class="required">*</span></label>
+            <input type="number" id="priceField" placeholder="0.00" min="0" step="0.01" oninput="updatePreview()" />
+            <div class="hint" id="priceHint">Enter your fixed price in USD</div>
+          </div>
+
+          <div class="form-group">
+            <label>Availability</label>
+            <select id="availabilityField">
+              <option value="immediate">Available Immediately</option>
+              <option value="weekdays">Weekdays Only</option>
+              <option value="weekends">Weekends Only</option>
+              <option value="flexible">Flexible — contact me</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Session Duration (optional)</label>
+            <select id="durationField">
+              <option value="">Select duration...</option>
+              <option value="30">30 minutes</option>
+              <option value="45">45 minutes</option>
+              <option value="60">1 hour</option>
+              <option value="90">1.5 hours</option>
+              <option value="120">2 hours</option>
+              <option value="custom">Custom</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-nav">
+          <button class="btn btn-outline" onclick="prevStep(3)"><i class="fa-solid fa-arrow-left"></i> Back</button>
+          <button class="btn btn-primary" onclick="nextStep(3)">Continue <i class="fa-solid fa-arrow-right"></i></button>
+        </div>
+      </div>
+
+      <!-- Step 4: Media -->
+      <div class="form-step" id="step4">
+        <div class="form-step-header">
+          <div class="step-badge"><i class="fa-solid fa-image"></i> Step 4 of 4</div>
+          <h3>Add Photos</h3>
+          <p>Listings with photos get 5× more views. Show off your best work!</p>
+        </div>
+        <div class="form-body">
+          <div class="form-group">
+            <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleDrop(event)">
+              <div class="upload-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+              <h4>Drop images here or click to upload</h4>
+              <p>JPG, PNG or WebP · Max 5MB each · Up to 8 images</p>
+              <input type="file" id="fileInput" accept="image/*" multiple onchange="handleFileSelect(event)" />
+            </div>
+            <div class="uploaded-preview" id="uploadPreview"></div>
+          </div>
+
+          <div class="form-group">
+            <label>Video URL (optional)</label>
+            <input type="url" id="videoField" placeholder="https://youtube.com/watch?v=... or Vimeo link" />
+            <div class="hint">A short intro video can dramatically increase bookings</div>
+          </div>
+
+          <div class="form-group">
+            <label>Your Website or Profile Link (optional)</label>
+            <input type="url" id="websiteField" placeholder="https://yourwebsite.com" />
+          </div>
+        </div>
+        <div class="form-nav">
+          <button class="btn btn-outline" onclick="prevStep(4)"><i class="fa-solid fa-arrow-left"></i> Back</button>
+          <button class="btn btn-primary btn-lg" onclick="submitListing()">
+            <i class="fa-solid fa-rocket"></i> Publish Listing
+          </button>
+        </div>
+      </div>
+
+      <!-- SUCCESS -->
+      <div class="success-screen" id="successScreen">
+        <div class="success-icon"><i class="fa-solid fa-check"></i></div>
+        <h3>Your Listing is Live! 🎉</h3>
+        <p>Congratulations! Your listing is now visible to thousands of fitness enthusiasts on Chickpet.</p>
+        <div class="success-actions">
+          <a href="listing.html" class="btn btn-primary"><i class="fa-solid fa-eye"></i> View Your Listing</a>
+          <a href="marketplace.html" class="btn btn-outline">Browse Marketplace</a>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- SIDEBAR -->
+    <div>
+      <!-- Live Preview -->
+      <div class="preview-card">
+        <div class="preview-card-header">
+          <div class="live-dot"></div>
+          <h4>Live Preview</h4>
+        </div>
+        <div class="preview-content">
+          <div class="preview-img-placeholder" id="previewImg">🏋️</div>
+          <div class="preview-title" id="previewTitle">Your listing title</div>
+          <div class="preview-desc" id="previewDesc">Your description will appear here...</div>
+          <div class="preview-price" id="previewPrice">$0.00</div>
+        </div>
+      </div>
+
+      <!-- Seller benefits -->
+      <div class="seller-benefits">
+        <h5>Why sell on Chickpet?</h5>
+        <div class="benefit-item"><i class="fa-solid fa-check-circle"></i><span>Free to list — zero commission on first 3 sales</span></div>
+        <div class="benefit-item"><i class="fa-solid fa-check-circle"></i><span>Verified badge for certified professionals</span></div>
+        <div class="benefit-item"><i class="fa-solid fa-check-circle"></i><span>Secure, instant payouts via Stripe</span></div>
+        <div class="benefit-item"><i class="fa-solid fa-check-circle"></i><span>12,000+ active buyers on the platform</span></div>
+        <div class="benefit-item"><i class="fa-solid fa-check-circle"></i><span>24/7 seller support and dispute resolution</span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+<script src="js/main.js"></script>
+<script src="js/sell.js"></script>
+</body>
+</html>
